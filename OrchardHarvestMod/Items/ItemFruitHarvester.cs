@@ -13,7 +13,8 @@ public class ItemFruitHarvester : Item {
     public override void OnHeldInteractStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, bool firstEvent, ref EnumHandHandling handling) {
         base.OnHeldInteractStart(slot, byEntity, blockSel, entitySel, firstEvent, ref handling);
 
-        var pos = blockSel.Position;
+        var pos = blockSel?.Position;
+        if (pos == null) return;
         var treeBE = api.World.BlockAccessor.GetBlockEntity<BlockEntityFruitTreePart>(pos);
 
         if (treeBE?.RootOff?.IsZero == true) {
@@ -34,12 +35,9 @@ public class ItemFruitHarvester : Item {
                     handling = EnumHandHandling.NotHandled; // Prevent Step/Stop
                     return;
                 }
-
-                fuelBH.SetFuel(slot.Itemstack, fuelBH.GetFuel(slot.Itemstack) - fuelCost);
-                slot.MarkDirty();
             }
 
-            Use(capi, pos, info);
+            Use(capi, pos, info, fuelCost);
         }
     }
 
@@ -47,7 +45,7 @@ public class ItemFruitHarvester : Item {
         return info.TreePartPositions.Count;
     }
 
-    public static FallFruitInfo CollectInfo(ICoreClientAPI capi, BlockPos rootPos) {
+    public FallFruitInfo CollectInfo(ICoreClientAPI capi, BlockPos rootPos) {
         // TODO: Filter tree part positions only with ripe fruits
         var treePartPositions = FruitTreeUtil.GetFruitTreePartBFS(capi, rootPos);
         var fallPositionCandidates = FruitTreeUtil.GetFruitFallPositionCandidates(capi, rootPos);
@@ -55,9 +53,33 @@ public class ItemFruitHarvester : Item {
         return new FallFruitInfo(treePartPositions, fallPositionCandidates);
     }
 
-    public static void Use(ICoreClientAPI capi, BlockPos rootPos, FallFruitInfo fallFruitInfo) {
+    public void Use(ICoreClientAPI capi, BlockPos rootPos, FallFruitInfo fallFruitInfo, int fuelCost) {
         var modSystem = capi.ModLoader.GetModSystem<FallFruitModSystem>();
-        modSystem.RequestFallFruit(capi, new PacketFallFruit(rootPos, fallFruitInfo.TreePartPositions, fallFruitInfo.FallPositionCandidates));
+        modSystem.RequestFallFruit(capi, new PacketFallFruit(rootPos, fallFruitInfo.TreePartPositions, fallFruitInfo.FallPositionCandidates, new FuelUsageInfo(fuelCost)));
+    }
+
+    public override int GetMergableQuantity(ItemStack sinkStack, ItemStack sourceStack, EnumMergePriority priority) {
+        var bh = sinkStack.Collectible.GetBehavior<BehaviorRechargeFuelByMerge>();
+        if (bh != null) {
+            var handling = EnumHandling.PassThrough;
+            var bhReturn = bh.GetMergableQuantity(sinkStack, sourceStack, priority, ref handling);
+
+            if (handling != EnumHandling.PassThrough) {
+                return bhReturn;
+            }
+        }
+
+        return base.GetMergableQuantity(sinkStack, sourceStack, priority);
+    }
+
+    public override void TryMergeStacks(ItemStackMergeOperation op) {
+        var bh = op.SinkSlot.Itemstack?.Collectible.GetBehavior<BehaviorRechargeFuelByMerge>();
+        if (bh != null) {
+            var handling = EnumHandling.PassThrough;
+            bh.TryMergeStacks(op, ref handling);
+            if (handling != EnumHandling.PassThrough) return;
+        }
+        base.TryMergeStacks(op);
     }
 }
 
@@ -65,9 +87,3 @@ public record class FallFruitInfo(
     List<BlockPos> TreePartPositions,
     List<BlockPos> FallPositionCandidates
 );
-
-public enum FruitTreeCheckResult {
-    HasFruit,
-    Continue,
-    Stop
-}

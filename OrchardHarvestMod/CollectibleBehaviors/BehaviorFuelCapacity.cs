@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System;
+using System.Text;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
@@ -26,16 +27,16 @@ public class BehaviorFuelCapacity : CollectibleBehavior {
     public int GetFuel(ItemStack itemStack) {
         if (!itemStack.Attributes.HasAttribute(CurrentFuelAttributeName)) return GetMaxFuel(itemStack);
 
-        return itemStack.Attributes.GetInt(CurrentFuelAttributeName);
+        return Math.Min(itemStack.Attributes.GetInt(CurrentFuelAttributeName), GetMaxFuel(itemStack));
+    }
+
+    public bool IsFull(ItemStack itemStack) {
+        return GetFuel(itemStack) >= GetMaxFuel(itemStack);
     }
 
     public void SetFuel(ItemStack itemStack, int value) {
         EnsureFuelAttributesExist(itemStack);
         itemStack.Attributes.SetInt(CurrentFuelAttributeName, GameMath.Clamp(value, 0, GetMaxFuel(itemStack)));
-    }
-
-    public void AddFuel(ItemStack itemStack, int value) {
-        SetFuel(itemStack, GetFuel(itemStack) + value);
     }
 
     public void EnsureFuelAttributesExist(ItemStack itemStack) {

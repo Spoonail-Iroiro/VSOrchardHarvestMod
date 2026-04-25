@@ -9,10 +9,18 @@
   ],
   "behaviors": [
     {
-      "name": "orchardharvestmod.FuelCapacity"
+      "name": "orchardharvestmod.FuelCapacity",
+      "properties": {
+        "maxFuel": 600
+      }
     },
     {
-      "name": "orchardharvestmod.RechargeFuelByMerge"
+      "name": "orchardharvestmod.RechargeFuelByMerge",
+      "properties": {
+        "fuelByCode": {
+          "game:gear-temporal": 600
+        }
+      }
     }
   ],
   "attributes": {},
