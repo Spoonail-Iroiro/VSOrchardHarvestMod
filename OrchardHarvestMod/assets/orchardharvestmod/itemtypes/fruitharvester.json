@@ -7,7 +7,14 @@
       "states": ["normal"]
     }
   ],
-  "behaviors": [],
+  "behaviors": [
+    {
+      "name": "orchardharvestmod.FuelCapacity"
+    },
+    {
+      "name": "orchardharvestmod.RechargeFuelByMerge"
+    }
+  ],
   "attributes": {},
   "shape": {
     "base": "item/fruitharvester"

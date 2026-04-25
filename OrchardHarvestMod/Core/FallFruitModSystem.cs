@@ -33,7 +33,9 @@ public class FallFruitModSystem : ModSystem {
     protected void OnPacketFallFruit(IServerPlayer fromPlayer, PacketFallFruit packet) {
         if (!sapi.World.IsFullyLoadedChunk(packet.RootPos)) return;
 
-        var fallPositions = FruitTreeUtil.SelectFruitFallRandomPositions(sapi, packet.RootPos, packet.FruitFallPositionCandidates);
+        //var fallPositions = FruitTreeUtil.SelectFruitFallRandomPositions(sapi, packet.RootPos, packet.FruitFallPositionCandidates);
+        //var fallPositions = packet.FruitFallPositionCandidates.OrderByDescending(pos => pos.Y).ToList();
+        var fallPositions = packet.FruitFallPositionCandidates;
 
         if (fallPositions.Count <= 0) {
             fromPlayer.SendIngameError("nofruitfallableposition");
@@ -42,9 +44,12 @@ public class FallFruitModSystem : ModSystem {
 
         var harvestedFruits = FruitTreeUtil.HarvestRipeFruits(sapi, packet.FruitTreePartPositions);
 
+        var i = 0;
         foreach (var itemStack in harvestedFruits) {
             var fallPos = fallPositions[sapi.World.Rand.Next(fallPositions.Count)];
+            //var fallPos = fallPositions[i % fallPositions.Count];
             sapi.World.SpawnItemEntity(itemStack, new Vec3d(fallPos.X + 0.5, fallPos.Y + 0.5, fallPos.Z + 0.5));
+            ++i;
         }
     }
 }

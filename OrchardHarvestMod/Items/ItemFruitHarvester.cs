@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using OrchardHarvestMod.CollectibleBehaviors;
 using OrchardHarvestMod.Core;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
+using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
 using Vintagestory.GameContent;
 
@@ -9,98 +11,60 @@ namespace OrchardHarvestMod.Items;
 
 public class ItemFruitHarvester : Item {
     public override void OnHeldInteractStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, bool firstEvent, ref EnumHandHandling handling) {
-        if (blockSel == null) {
-            base.OnHeldInteractStart(slot, byEntity, blockSel, entitySel, firstEvent, ref handling);
-            return;
-        }
+        base.OnHeldInteractStart(slot, byEntity, blockSel, entitySel, firstEvent, ref handling);
 
-        var treeBE = api.World.BlockAccessor.GetBlockEntity<BlockEntityFruitTreePart>(blockSel.Position);
+        var pos = blockSel.Position;
+        var treeBE = api.World.BlockAccessor.GetBlockEntity<BlockEntityFruitTreePart>(pos);
 
         if (treeBE?.RootOff?.IsZero == true) {
             handling = EnumHandHandling.PreventDefault;
             if (api is not ICoreClientAPI capi) return;
-            var rootPos = blockSel.Position;
-            var treePartPositions = FruitTreeUtil.GetFruitTreePartBFS(api, rootPos);
-            var fallPositionCandidates = FruitTreeUtil.GetFruitFallPositionCandidates(api, rootPos);
-            var modSystem = api.ModLoader.GetModSystem<FallFruitModSystem>();
-            modSystem.RequestFallFruit(capi, new PacketFallFruit(rootPos, treePartPositions, fallPositionCandidates));
-            return;
-            //var dictPart = new Dictionary<EnumTreePartType, int>();
-            //var ripeCount = 0;
-            //foreach (var pos in treePartPositions) {
-            //    var posBE = api.World.BlockAccessor.GetBlockEntity<BlockEntityFruitTreePart>(pos);
-            //    if (!dictPart.ContainsKey(posBE.PartType)) {
-            //        dictPart[posBE.PartType] = 0;
-            //    }
-            //    ++dictPart[posBE.PartType];
-            //    if (posBE.PartType != EnumTreePartType.Stem && posBE.FoliageState == EnumFoliageState.Ripe) {
-            //        ++ripeCount;
-            //    }
-            //}
-            //var treeStat = string.Join("\n", dictPart.Select(kv => $"{kv.Key}: {kv.Value}"));
-            //api.Logger.Event(treeStat);
-            //api.Logger.Event($"Ripe: {ripeCount}");
 
-        }
-        else {
-            base.OnHeldInteractStart(slot, byEntity, blockSel, entitySel, firstEvent, ref handling);
-            return;
+            var info = CollectInfo(capi, pos);
+
+            if (info.TreePartPositions.Count == 0) return;
+
+            var fuelBH = GetBehavior<BehaviorFuelCapacity>();
+            var fuelCost = 0;
+            if (fuelBH != null) {
+                fuelCost = GetFuelCost(slot.Itemstack, info);
+                if (fuelBH.GetFuel(slot.Itemstack) < fuelCost) {
+                    // TODO: Show required fuel
+                    capi.TriggerIngameError(this, "noenoughfuel", Lang.Get("ingameerror-noenoughfuel"));
+                    handling = EnumHandHandling.NotHandled; // Prevent Step/Stop
+                    return;
+                }
+
+                fuelBH.SetFuel(slot.Itemstack, fuelBH.GetFuel(slot.Itemstack) - fuelCost);
+                slot.MarkDirty();
+            }
+
+            Use(capi, pos, info);
         }
     }
 
-
-    public static void GetFruitTreePartPos(ICoreAPI api, BlockPos rootPos) {
-        var currentPos = rootPos.Copy();
-        var checkedPos = new HashSet<BlockPos>();
-        var outPos = new List<BlockPos>();
-
-        GetFruitTreePartPosInternal(api, rootPos, currentPos, checkedPos, outPos);
+    public int GetFuelCost(ItemStack itemStack, FallFruitInfo info) {
+        return info.TreePartPositions.Count;
     }
 
+    public static FallFruitInfo CollectInfo(ICoreClientAPI capi, BlockPos rootPos) {
+        // TODO: Filter tree part positions only with ripe fruits
+        var treePartPositions = FruitTreeUtil.GetFruitTreePartBFS(capi, rootPos);
+        var fallPositionCandidates = FruitTreeUtil.GetFruitFallPositionCandidates(capi, rootPos);
 
-    public static void GetFruitTreePartPosInternal(ICoreAPI api, BlockPos rootPos, BlockPos currentPos, HashSet<BlockPos> checkedPos, List<BlockPos> outPos) {
-        checkedPos.Add(currentPos.Copy());
-
-        var be = api.World.BlockAccessor.GetBlockEntity<BlockEntityFruitTreePart>(currentPos);
-
-        if (be == null) return;
-
-        var thisRootPos = currentPos.AddCopy(be.RootOff);
-
-        if (rootPos != thisRootPos) {
-            // Fruit tree but another root
-            return;
-        }
-
-        outPos.Add(currentPos.Copy());
-
-        for (var i = 0; i < BlockFacing.ALLFACES.Length; i++) {
-            BlockFacing.ALLFACES[i].IterateThruFacingOffsets(currentPos);
-            if (checkedPos.Contains(currentPos)) continue;
-            GetFruitTreePartPosInternal(api, rootPos, currentPos, checkedPos, outPos);
-        }
-        // Get back to the original pos
-        ++currentPos.Y;
+        return new FallFruitInfo(treePartPositions, fallPositionCandidates);
     }
 
-    //public static void GetFruitTreeParts(ICoreAPI api, BlockPos pos, int radiusX, int radiusZ, int downLength, int upLength) {
-    //    var currentPos = pos.Copy();
-
-    //    for (var i = 0; i < BlockFacing.ALLFACES.Length; i++) {
-    //        BlockFacing.ALLFACES[i].IterateThruFacingOffsets(currentPos);
-    //    }
-
-    //    //Vec3i.DirectAndIndirectNeighbours;
-    //    //api.World.BlockAccessor.WalkBlocks(pos.AddCopy(-radiusX, -downLength, -radiusZ), pos.AddCopy(radiusX, upLength, radiusZ), delegate (Block block, int x, int y, int z) {
-    //    //    if (block.Id == 0)
-    //    //});
-
-    //}
-
-    //public static FruitTreeCheckResult Hoge(ICoreAPI api, BlockPos pos) {
-    //    var treeBE = api.World.BlockAccessor.GetBlockEntity<BlockEntityFruitTreePart>(pos);
-    //}
+    public static void Use(ICoreClientAPI capi, BlockPos rootPos, FallFruitInfo fallFruitInfo) {
+        var modSystem = capi.ModLoader.GetModSystem<FallFruitModSystem>();
+        modSystem.RequestFallFruit(capi, new PacketFallFruit(rootPos, fallFruitInfo.TreePartPositions, fallFruitInfo.FallPositionCandidates));
+    }
 }
+
+public record class FallFruitInfo(
+    List<BlockPos> TreePartPositions,
+    List<BlockPos> FallPositionCandidates
+);
 
 public enum FruitTreeCheckResult {
     HasFruit,
