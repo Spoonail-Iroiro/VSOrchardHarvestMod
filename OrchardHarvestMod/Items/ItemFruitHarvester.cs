@@ -46,8 +46,7 @@ public class ItemFruitHarvester : Item {
     }
 
     public FallFruitInfo CollectInfo(ICoreClientAPI capi, BlockPos rootPos) {
-        // TODO: Filter tree part positions only with ripe fruits
-        var treePartPositions = FruitTreeUtil.GetFruitTreePartBFS(capi, rootPos);
+        var treePartPositions = FruitTreeUtil.GetFruitTreePartBFS(capi, rootPos, (_, be) => FruitTreeUtil.IsRipeFruitFruitTreePart(be));
         var fallPositionCandidates = FruitTreeUtil.GetFruitFallPositionCandidates(capi, rootPos);
 
         return new FallFruitInfo(treePartPositions, fallPositionCandidates);

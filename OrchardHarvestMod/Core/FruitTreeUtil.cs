@@ -8,8 +8,9 @@ using Vintagestory.API.Server;
 using Vintagestory.GameContent;
 
 namespace OrchardHarvestMod.Core;
+
 public class FruitTreeUtil {
-    public static List<BlockPos> GetFruitTreePartBFS(ICoreAPI api, BlockPos rootPos) {
+    public static List<BlockPos> GetFruitTreePartBFS(ICoreAPI api, BlockPos rootPos, System.Func<BlockPos, BlockEntityFruitTreePart, bool>? filter = null) {
         var foundPositions = new HashSet<BlockPos>();
         var outPos = new List<BlockPos>();
 
@@ -28,12 +29,11 @@ public class FruitTreeUtil {
 
             var thisRootPos = currentPos.AddCopy(be.RootOff);
 
-            if (rootPos != thisRootPos) {
-                // Fruit tree but another root
-                continue;
-            }
+            if (rootPos != thisRootPos) continue; // Fruit tree but another root
 
-            outPos.Add(currentPos);
+            if (filter?.Invoke(currentPos, be) != false) {
+                outPos.Add(currentPos);
+            }
 
             tempPos.Set(currentPos);
             for (var i = 0; i < BlockFacing.ALLFACES.Length; i++) {
@@ -56,7 +56,7 @@ public class FruitTreeUtil {
             if (be is not BlockEntityFruitTreePart befr) continue;
 
             // Tracing the logic in BlockEntityFruitTreePart.OnBlockInteractStop
-            if (befr.PartType != EnumTreePartType.Stem && befr.FoliageState == EnumFoliageState.Ripe) {
+            if (IsRipeFruitFruitTreePart(befr)) {
                 befr.MarkDirty(true);
                 befr.FoliageState = EnumFoliageState.Plain;
                 Traverse.Create(befr).Field("harvested").SetValue(true);
@@ -81,6 +81,10 @@ public class FruitTreeUtil {
         }
 
         return result;
+    }
+
+    public static bool IsRipeFruitFruitTreePart(BlockEntityFruitTreePart befr) {
+        return befr.PartType != EnumTreePartType.Stem && befr.FoliageState == EnumFoliageState.Ripe;
     }
 
     public static List<BlockPos> GetFruitFallPositionCandidates(ICoreAPI api, BlockPos rootPos) {
