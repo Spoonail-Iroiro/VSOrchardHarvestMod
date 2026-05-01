@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using OrchardHarvestMod.CollectibleBehaviors;
 using OrchardHarvestMod.Core;
@@ -10,35 +11,95 @@ using Vintagestory.GameContent;
 namespace OrchardHarvestMod.Items;
 
 public class ItemFruitHarvester : Item {
+    const float SoundInterval = 0.2f;
+    const double UseDuration = 4.0;
+    const string HarvestingSound = "sounds/block/plant";
+
+    float nextSoundSecondUsed = 0.0f;
+
     public override void OnHeldInteractStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, bool firstEvent, ref EnumHandHandling handling) {
         base.OnHeldInteractStart(slot, byEntity, blockSel, entitySel, firstEvent, ref handling);
+        if (handling == EnumHandHandling.PreventDefault) return;
+
+        if (!firstEvent) return;
+
+        if (api is not ICoreClientAPI capi) {
+            handling = EnumHandHandling.PreventDefault;
+            return;
+        }
+
+        nextSoundSecondUsed = 0.0f;
 
         var pos = blockSel?.Position;
-        if (pos == null) return;
-        var treeBE = api.World.BlockAccessor.GetBlockEntity<BlockEntityFruitTreePart>(pos);
-
-        if (treeBE?.RootOff?.IsZero == true) {
+        if (TryGetUseContext(capi, slot, pos, out _, out _)) {
             handling = EnumHandHandling.PreventDefault;
-            if (api is not ICoreClientAPI capi) return;
+            return;
+        }
+    }
 
-            var info = CollectInfo(capi, pos);
+    public override bool OnHeldInteractStep(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel) {
+        // "Crappy" fix same as vanilla
+        if (api.Side == EnumAppSide.Server) return true;
 
-            if (info.TreePartPositions.Count == 0) return;
+        // Sound with interval
+        if (secondsUsed > nextSoundSecondUsed) {
+            byEntity.World.PlaySoundAt(HarvestingSound, byEntity, null, false);
+            nextSoundSecondUsed = MathF.Floor(secondsUsed / SoundInterval) * SoundInterval + SoundInterval;
+        }
+        (byEntity.World as IClientWorldAccessor)?.AddCameraShake(0.035f);
+
+        // If target changed, cancel
+        if (!IsTargetBlock(blockSel?.Position)) {
+            return false;
+        }
+
+        return secondsUsed < UseDuration;
+    }
+
+    public override void OnHeldInteractStop(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel) {
+        if (api is not ICoreClientAPI capi) return;
+
+        if (secondsUsed < UseDuration) return;
+
+        var pos = blockSel?.Position;
+        if (TryGetUseContext(capi, slot, pos, out var info, out var fuelCost)) {
+            Use(capi, pos!, info!, fuelCost);
+        }
+
+    }
+
+    public bool IsTargetBlock(BlockPos? pos) {
+        if (pos == null) return false;
+        var treeBE = api.World.BlockAccessor.GetBlockEntity<BlockEntityFruitTreePart>(pos);
+        return treeBE?.RootOff?.IsZero == true;
+    }
+
+    public bool TryGetUseContext(ICoreClientAPI capi, ItemSlot slot, BlockPos? pos, out FallFruitInfo? info, out int fuelCost) {
+        info = null;
+        fuelCost = 0;
+
+        if (pos == null) return false;
+        var treeBE = capi.World.BlockAccessor.GetBlockEntity<BlockEntityFruitTreePart>(pos);
+        if (treeBE?.RootOff?.IsZero == true) {
+
+            info = CollectInfo(capi, pos);
+
+            if (info.TreePartPositions.Count == 0) return false;
 
             var fuelBH = GetBehavior<BehaviorFuelCapacity>();
-            var fuelCost = 0;
             if (fuelBH != null) {
                 fuelCost = GetFuelCost(slot.Itemstack, info);
                 if (fuelBH.GetFuel(slot.Itemstack) < fuelCost) {
                     // TODO: Show required fuel
                     capi.TriggerIngameError(this, "noenoughfuel", Lang.Get("ingameerror-noenoughfuel"));
-                    handling = EnumHandHandling.NotHandled; // Prevent Step/Stop
-                    return;
+                    return false;
                 }
             }
 
-            Use(capi, pos, info, fuelCost);
+            return true;
         }
+
+        return false;
     }
 
     public int GetFuelCost(ItemStack itemStack, FallFruitInfo info) {
