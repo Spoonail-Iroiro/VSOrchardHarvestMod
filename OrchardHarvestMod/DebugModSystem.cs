@@ -4,6 +4,7 @@ using Vintagestory.API.Server;
 using Vintagestory.GameContent;
 
 namespace OrchardHarvestMod;
+
 public class DebugModSystem : ModSystem {
 
     public override bool ShouldLoad(EnumAppSide forSide) {
@@ -32,6 +33,14 @@ public class DebugModSystem : ModSystem {
                 cmdSB.AppendLine($"root offset: {be.RootOff}");
 
                 return TextCommandResult.Success(cmdSB.ToString());
+            });
+
+        rootCommand
+            .BeginSubCommand("testerror")
+            .HandleWith(args => {
+                (args.Caller.Player as IServerPlayer)!.SendIngameError("noenoughfuel", null, 16);
+
+                return TextCommandResult.Deferred;
             });
     }
 
