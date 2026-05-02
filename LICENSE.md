@@ -5,4 +5,4 @@ All rights reservered, but with these exceptions:
 - Redistribution within players in the server, for technical workaround purpose
   - Vintage Story dependency resolution sometimes doesn't work well, and it's often much easier to distribute necessary mods manually than auto-downloading. Only for this purpose, the redistribution is allowed.
 
-See also [License Guide](https://github.com/Spoonail-Iroiro/license-guide/blob/master/LICENSE_GUIDE_ARR.md)
+See also [License Guide](https://github.com/Spoonail-Iroiro/license-guide/blob/master/LICENSE_GUIDE_ARR.md).
