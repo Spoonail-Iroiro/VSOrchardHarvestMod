@@ -1,0 +1,228 @@
+[
+  {
+    "op": "add",
+    "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+    "path": "/animations/-",
+    "value": {
+      "name": "BothHandInteractStatic",
+      "code": "bothhandinteractstatic",
+      "quantityframes": 30,
+      "onActivityStopped": "EaseOut",
+      "onAnimationEnd": "Repeat",
+      "keyframes": [
+        {
+          "frame": 0,
+          "elements": {
+            "UpperArmR": {
+              "offsetX": 0.0,
+              "offsetY": -0.4,
+              "offsetZ": 0.4,
+              "rotationX": 6.0,
+              "rotationY": 0.0,
+              "rotationZ": -20.0
+            },
+            "LowerArmR": {
+              "offsetX": 0.4,
+              "offsetY": 0.6,
+              "offsetZ": 0.0,
+              "rotationX": -26.0,
+              "rotationY": 1.0,
+              "rotationZ": -57.0
+            },
+            "UpperArmL": {
+              "offsetX": 0.0,
+              "offsetY": -0.4,
+              "offsetZ": -0.2,
+              "rotationX": -4.0,
+              "rotationY": 0.0,
+              "rotationZ": -20.0
+            },
+            "LowerArmL": {
+              "offsetX": 0.4,
+              "offsetY": 0.6,
+              "offsetZ": 0.0,
+              "rotationX": 30.0,
+              "rotationY": 1.0,
+              "rotationZ": -60.0
+            }
+          }
+        },
+        {
+          "frame": 15,
+          "elements": {
+            "UpperArmR": {
+              "offsetX": 0.0,
+              "offsetY": -0.4,
+              "offsetZ": 0.4,
+              "rotationX": 6.0,
+              "rotationY": 0.0,
+              "rotationZ": -20.0
+            },
+            "LowerArmR": {
+              "offsetX": 0.4,
+              "offsetY": 0.6,
+              "offsetZ": 0.0,
+              "rotationX": -26.0,
+              "rotationY": 1.0,
+              "rotationZ": -57.0
+            },
+            "UpperArmL": {
+              "offsetX": 0.0,
+              "offsetY": -0.4,
+              "offsetZ": -0.2,
+              "rotationX": -4.0,
+              "rotationY": 0.0,
+              "rotationZ": -20.0
+            },
+            "LowerArmL": {
+              "offsetX": 0.4,
+              "offsetY": 0.6,
+              "offsetZ": 0.0,
+              "rotationX": 30.0,
+              "rotationY": 1.0,
+              "rotationZ": -60.0
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "add",
+    "file": "game:shapes/entity/humanoid/seraph-faceless.json",
+    "path": "/animations/-",
+    "value": {
+      "name": "BothHandInteractStatic",
+      "code": "bothhandinteractstatic-fp",
+      "quantityframes": 30,
+      "onActivityStopped": "EaseOut",
+      "onAnimationEnd": "Repeat",
+      "keyframes": [
+        {
+          "frame": 0,
+          "elements": {
+            "UpperArmR": {
+              "offsetX": 2.0,
+              "offsetY": -0.4,
+              "offsetZ": 0.4,
+              "rotationX": 6.0,
+              "rotationY": 0.0,
+              "rotationZ": -45.0
+            },
+            "LowerArmR": {
+              "offsetX": 0.4,
+              "offsetY": 0.6,
+              "offsetZ": 0.0,
+              "rotationX": -26.0,
+              "rotationY": 1.0,
+              "rotationZ": -57.0
+            },
+            "UpperArmL": {
+              "offsetX": 2.0,
+              "offsetY": -0.4,
+              "offsetZ": -0.2,
+              "rotationX": -4.0,
+              "rotationY": 0.0,
+              "rotationZ": -45.0
+            },
+            "LowerArmL": {
+              "offsetX": 0.4,
+              "offsetY": 0.6,
+              "offsetZ": 0.0,
+              "rotationX": 30.0,
+              "rotationY": 1.0,
+              "rotationZ": -60.0
+            }
+          }
+        },
+        {
+          "frame": 15,
+          "elements": {
+            "UpperArmR": {
+              "offsetX": 2.0,
+              "offsetY": -0.4,
+              "offsetZ": 0.4,
+              "rotationX": 6.0,
+              "rotationY": 0.0,
+              "rotationZ": -45.0
+            },
+            "LowerArmR": {
+              "offsetX": 0.4,
+              "offsetY": 0.6,
+              "offsetZ": 0.0,
+              "rotationX": -26.0,
+              "rotationY": 1.0,
+              "rotationZ": -57.0
+            },
+            "UpperArmL": {
+              "offsetX": 2.0,
+              "offsetY": -0.4,
+              "offsetZ": -0.2,
+              "rotationX": -4.0,
+              "rotationY": 0.0,
+              "rotationZ": -45.0
+            },
+            "LowerArmL": {
+              "offsetX": 0.4,
+              "offsetY": 0.6,
+              "offsetZ": 0.0,
+              "rotationX": 30.0,
+              "rotationY": 1.0,
+              "rotationZ": -60.0
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "op": "add",
+    "file": "game:entities/humanoid/player.json",
+    "path": "/client/animations/-",
+    "side": "Server",
+    "value": {
+      "code": "interactbothhandslarge",
+      "animation": "bothhandinteractstatic",
+      "easeOutSpeed": 3,
+      "animationSpeed": 2,
+      "blendMode": "Add",
+      "elementWeight": {
+        "UpperArmR": 20,
+        "LowerArmR": 20,
+        "UpperArmL": 12,
+        "LowerArmL": 12
+      },
+      "elementBlendMode": {
+        "UpperArmR": "AddAverage",
+        "LowerArmR": "AddAverage",
+        "UpperArmL": "AddAverage",
+        "LowerArmL": "AddAverage"
+      }
+    }
+  },
+  {
+    "op": "add",
+    "file": "game:entities/humanoid/player.json",
+    "path": "/client/animations/-",
+    "side": "Server",
+    "value": {
+      "code": "interactbothhandslarge-fp",
+      "animation": "bothhandinteractstatic-fp",
+      "easeOutSpeed": 3,
+      "animationSpeed": 2,
+      "blendMode": "Add",
+      "elementWeight": {
+        "UpperArmR": 100,
+        "LowerArmR": 100,
+        "UpperArmL": 100,
+        "LowerArmL": 100
+      },
+      "elementBlendMode": {
+        "UpperArmR": "AddAverage",
+        "LowerArmR": "AddAverage",
+        "UpperArmL": "AddAverage",
+        "LowerArmL": "AddAverage"
+      }
+    }
+  }
+]

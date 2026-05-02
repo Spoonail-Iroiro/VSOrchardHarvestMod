@@ -35,7 +35,8 @@
   "heldTpIdleAnimation": "holdbothhandslarge",
   "heldRightReadyAnimation": "heldblockready",
   // "heldTpUseAnimation": "twohandplaceblock",
-  "heldTpUseAnimation": "holdbothhandslarge",
+  "heldTpUseAnimation": "interactbothhandslarge",
+  // "heldTpUseAnimation": "heldblockready",
   "tpHandTransform": {
     "translation": { "x": 0, "y": 0, "z": 0 },
     "rotation": { "x": 18, "y": 12, "z": -86 },
