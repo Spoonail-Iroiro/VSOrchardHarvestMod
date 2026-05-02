@@ -11,11 +11,20 @@ using Vintagestory.GameContent;
 namespace OrchardHarvestMod.Items;
 
 public class ItemFruitHarvester : Item {
-    const float SoundInterval = 0.2f;
-    const double UseDuration = 4.0;
-    const string HarvestingSound = "sounds/block/plant";
+    public float HarvestingSoundInterval { get; protected set; } = 0.1f;
+    public double HarvestingDuration { get; protected set; } = 2.0;
+    public AssetLocation HarvestingSound { get; protected set; } = "game:sounds/block/plant";
 
+    // Client-only, transient state in the current interaction
     float nextSoundSecondUsed = 0.0f;
+
+    public override void OnLoaded(ICoreAPI api) {
+        base.OnLoaded(api);
+
+        HarvestingSound = Attributes["HarvestingSound"].AsObject(HarvestingSound);
+        HarvestingSoundInterval = Attributes["HarvestingSoundInterval"].AsObject(HarvestingSoundInterval);
+        HarvestingDuration = Attributes["HarvestingDuration"].AsObject(HarvestingDuration);
+    }
 
     public override void OnHeldInteractStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, bool firstEvent, ref EnumHandHandling handling) {
         base.OnHeldInteractStart(slot, byEntity, blockSel, entitySel, firstEvent, ref handling);
@@ -44,7 +53,7 @@ public class ItemFruitHarvester : Item {
         // Sound with interval
         if (secondsUsed > nextSoundSecondUsed) {
             byEntity.World.PlaySoundAt(HarvestingSound, byEntity, null, false);
-            nextSoundSecondUsed = MathF.Floor(secondsUsed / SoundInterval) * SoundInterval + SoundInterval;
+            nextSoundSecondUsed = MathF.Floor(secondsUsed / HarvestingSoundInterval) * HarvestingSoundInterval + HarvestingSoundInterval;
         }
         (byEntity.World as IClientWorldAccessor)?.AddCameraShake(0.035f);
 
@@ -53,13 +62,13 @@ public class ItemFruitHarvester : Item {
             return false;
         }
 
-        return secondsUsed < UseDuration;
+        return secondsUsed < HarvestingDuration;
     }
 
     public override void OnHeldInteractStop(float secondsUsed, ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel) {
         if (api is not ICoreClientAPI capi) return;
 
-        if (secondsUsed < UseDuration) return;
+        if (secondsUsed < HarvestingDuration) return;
 
         var pos = blockSel?.Position;
         if (TryGetUseContext(capi, slot, pos, out var info, out var fuelCost)) {
@@ -91,7 +100,7 @@ public class ItemFruitHarvester : Item {
                 fuelCost = GetFuelCost(slot.Itemstack, info);
                 if (fuelBH.GetFuel(slot.Itemstack) < fuelCost) {
                     // TODO: Show required fuel
-                    capi.TriggerIngameError(this, "noenoughfuel", Lang.Get("ingameerror-noenoughfuel"));
+                    capi.TriggerIngameError(this, "noenoughfuel", Lang.Get("ingameerror-noenoughfuel", fuelCost));
                     return false;
                 }
             }
