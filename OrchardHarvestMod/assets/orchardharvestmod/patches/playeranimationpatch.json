@@ -92,7 +92,7 @@
     "file": "game:shapes/entity/humanoid/seraph-faceless.json",
     "path": "/animations/-",
     "value": {
-      "name": "BothHandInteractStatic",
+      "name": "BothHandInteractStaticFP",
       "code": "bothhandinteractstatic-fp",
       "quantityframes": 30,
       "onActivityStopped": "EaseOut",
