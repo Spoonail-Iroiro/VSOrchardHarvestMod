@@ -1,3 +1,5 @@
 {
-    "hello": "hello world!"
+  "item-fruitharvester-normal": "Fruit Harvester",
+  "itemdesc-fruitharvester-normal": "Can be fueled with a Temporal Gear",
+  "game:ingameerror-noenoughfuel": "Not enough fuel. ({0} fuel required)"
 }

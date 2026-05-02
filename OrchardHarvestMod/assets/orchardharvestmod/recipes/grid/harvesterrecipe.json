@@ -1,0 +1,79 @@
+[
+  {
+    "ingredientPattern": "MGM,PTP,LJL",
+    "width": 3,
+    "height": 3,
+    "ingredients": {
+      "M": {
+        "type": "item",
+        "code": "game:metalplate-iron"
+      },
+      "G": {
+        "type": "item",
+        "quantity": 8,
+        "code": "game:gear-rusty"
+      },
+      "P": {
+        "type": "block",
+        "quantity": 2,
+        "code": "game:metal-parts"
+      },
+      "T": {
+        "type": "item",
+        "code": "game:gear-temporal"
+      },
+      "L": {
+        "type": "item",
+        "quantity": 2,
+        "code": "game:metalplate-lead"
+      },
+      "J": {
+        "type": "item",
+        "code": "game:jonasframes-*"
+      }
+    },
+    "output": {
+      "type": "item",
+      "code": "fruitharvester-normal"
+    }
+  },
+
+  {
+    "ingredientPattern": "MGM,PTP,LJL",
+    "width": 3,
+    "height": 3,
+    "ingredients": {
+      "M": {
+        "type": "item",
+        "code": "game:metalplate-iron"
+      },
+      "G": {
+        "type": "item",
+        "quantity": 8,
+        "code": "game:gear-rusty"
+      },
+      "P": {
+        "type": "block",
+        "quantity": 2,
+        "code": "game:metal-parts"
+      },
+      "T": {
+        "type": "item",
+        "code": "game:gear-temporal"
+      },
+      "L": {
+        "type": "item",
+        "quantity": 2,
+        "code": "game:metalplate-lead"
+      },
+      "J": {
+        "type": "item",
+        "code": "game:jonasparts-*"
+      }
+    },
+    "output": {
+      "type": "item",
+      "code": "fruitharvester-normal"
+    }
+  }
+]
