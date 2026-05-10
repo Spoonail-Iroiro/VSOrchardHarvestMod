@@ -68,7 +68,8 @@
       },
       "J": {
         "type": "item",
-        "code": "game:jonasparts-*"
+        "code": "game:jonasparts-*",
+        "skipVariants": ["pumphead"]
       }
     },
     "output": {
