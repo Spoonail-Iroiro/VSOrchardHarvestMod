@@ -16,7 +16,7 @@ public class ItemFruitHarvester : Item {
     public AssetLocation HarvestingSound { get; protected set; } = "game:sounds/block/plant";
 
     // Client-only, transient state in the current interaction
-    float nextSoundSecondUsed = 0.0f;
+    float nextSoundSecondUsed = 5.0f; // Setting 0.0f plays sound when placed on the ground
 
     public override void OnLoaded(ICoreAPI api) {
         base.OnLoaded(api);
