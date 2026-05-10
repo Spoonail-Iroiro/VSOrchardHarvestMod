@@ -4,7 +4,7 @@
   "name": "Orchard Harvest",
   "authors": ["Mononospace"],
   "description": "Adds a Fruit Harvester, which can shake fruit trees to make fruits fall.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "dependencies": {
     "game": ""
   }
